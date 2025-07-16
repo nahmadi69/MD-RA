@@ -1,0 +1,12 @@
+name: MD-RA
+title:
+username: bd-stat
+account: bd-stat
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 12436203
+bundleId: 10625589
+url: https://bd-stat.shinyapps.io/MD-RA/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
