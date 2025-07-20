@@ -14,7 +14,7 @@ library(shinyWidgets)
 library(munsell)
 
 # --- Source External Functions (if any) ---
-# source("functions.R") # Uncomment if you have a functions.R file
+source("functions.R") # Uncomment if you have a functions.R file
 
 # --- Define the Custom Animated Theme ---
 # This theme is from your second example, providing the visual foundation.
