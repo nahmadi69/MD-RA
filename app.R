@@ -475,7 +475,6 @@ server <- function(input, output, session) {
     ) %>%
       layout(title = NULL, showlegend = FALSE)
   })
-  
   output$plot_region <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -503,7 +502,6 @@ server <- function(input, output, session) {
     
     ggplotly(p, tooltip = "text")
   })
-  
   output$plot_Country <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -532,7 +530,6 @@ server <- function(input, output, session) {
     
     ggplotly(p, tooltip = "text")
   })
-  
   output$plot_Manufacturer <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -555,7 +552,6 @@ server <- function(input, output, session) {
         yaxis = list(title = NULL, categoryorder = "total ascending")
       )
   })
-  
   output$plot_Product <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -580,7 +576,6 @@ server <- function(input, output, session) {
     
     ggplotly(p, tooltip = "text")
   })
-  
   output$plot_Partner <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -609,7 +604,6 @@ server <- function(input, output, session) {
   # --- Tables ---
   # All reactable logic and conditional styling from your original app.
   
-  # Table 1: Gregorian
   d1 <- reactive({
     req(data_Projects_1())
     data_Projects_1() %>% relocate(Registration_result, .after = Real_registration_date)
@@ -667,7 +661,6 @@ server <- function(input, output, session) {
     content = function(file) write.csv(d1(), file, row.names = FALSE)
   )
   
-  # Table 1: Hijri
   d11 <- reactive({
     req(data_Projects_1(), f) # Make sure f() is defined
     data_Projects_1() %>%
@@ -696,48 +689,48 @@ server <- function(input, output, session) {
       highlight = TRUE,
       bordered = TRUE,
       striped = TRUE,
-      defaultPageSize = 10,
-      columns = list(
-        # Re-apply styling logic using the hidden original date columns
-        Estimated_submission_date_sh = colDef(name = "Estimated Submission Date", style = function(value, index) {
-          if (is.na(d11()[index, "Real_submission_date"])) {
-            est_date <- d11()[index, "Estimated_submission_date"]
-            if (is.na(est_date)) return(NULL)
-            if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
-            else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-            else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
-          }
-        }),
-        Real_submission_date_sh = colDef(name = "Real Submission Date", style = function(value, index) {
-          real_date <- d11()[index, "Real_submission_date"]
-          if (is.na(real_date)) return(NULL)
-          if (real_date <= d11()[index, "Estimated_submission_date"]) list(background = "rgba(24, 188, 156, 0.4)")
-          else list(background = "rgba(231, 76, 60, 0.4)")
-        }),
-        Estimated_registration_date_sh = colDef(name = "Estimated Registration Date", style = function(value, index) {
-          if (is.na(d11()[index, "Real_registration_date"])) {
-            est_date <- d11()[index, "Estimated_registration_date"]
-            if (is.na(est_date)) return(NULL)
-            if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
-            else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-            else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
-          }
-        }),
-        Real_registration_date_sh = colDef(name = "Real Registration Date", style = function(value, index) {
-          real_date <- d11()[index, "Real_registration_date"]
-          if (is.na(real_date)) return(NULL)
-          if (real_date <= d11()[index, "Estimated_registration_date"]) list(background = "rgba(24, 188, 156, 0.4)")
-          else list(background = "rgba(231, 76, 60, 0.4)")
-        }),
-        Expiry_registration_date_sh = colDef(name = "Expiry Registration Date", style = function(value, index) {
-          expiry_date <- d11()[index, "Expiry_registration_date"]
-          if (is.na(expiry_date)) return(NULL)
-          days_left <- expiry_date - today()
-          if (days_left < 180) list(background = "rgba(231, 76, 60, 0.4)")
-          else if (days_left <= 270) list(background = "rgba(243, 156, 18, 0.4)")
-          else if (days_left <= 365) list(background = "rgba(241, 196, 15, 0.4)")
-        })
-      )
+      # defaultPageSize = 10,
+      # columns = list(
+      #   # Re-apply styling logic using the hidden original date columns
+      #   Estimated_submission_date_sh = colDef(name = "Estimated Submission Date", style = function(value, index) {
+      #     if (is.na(d11()[index, "Real_submission_date"])) {
+      #       est_date <- d11()[index, "Estimated_submission_date"]
+      #       if (is.na(est_date)) return(NULL)
+      #       if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
+      #       else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+      #       else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
+      #     }
+      #   }),
+      #   Real_submission_date_sh = colDef(name = "Real Submission Date", style = function(value, index) {
+      #     real_date <- d11()[index, "Real_submission_date"]
+      #     if (is.na(real_date)) return(NULL)
+      #     if (real_date <= d11()[index, "Estimated_submission_date"]) list(background = "rgba(24, 188, 156, 0.4)")
+      #     else list(background = "rgba(231, 76, 60, 0.4)")
+      #   }),
+      #   Estimated_registration_date_sh = colDef(name = "Estimated Registration Date", style = function(value, index) {
+      #     if (is.na(d11()[index, "Real_registration_date"])) {
+      #       est_date <- d11()[index, "Estimated_registration_date"]
+      #       if (is.na(est_date)) return(NULL)
+      #       if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
+      #       else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+      #       else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
+      #     }
+      #   }),
+      #   Real_registration_date_sh = colDef(name = "Real Registration Date", style = function(value, index) {
+      #     real_date <- d11()[index, "Real_registration_date"]
+      #     if (is.na(real_date)) return(NULL)
+      #     if (real_date <= d11()[index, "Estimated_registration_date"]) list(background = "rgba(24, 188, 156, 0.4)")
+      #     else list(background = "rgba(231, 76, 60, 0.4)")
+      #   }),
+      #   Expiry_registration_date_sh = colDef(name = "Expiry Registration Date", style = function(value, index) {
+      #     expiry_date <- d11()[index, "Expiry_registration_date"]
+      #     if (is.na(expiry_date)) return(NULL)
+      #     days_left <- expiry_date - today()
+      #     if (days_left < 180) list(background = "rgba(231, 76, 60, 0.4)")
+      #     else if (days_left <= 270) list(background = "rgba(243, 156, 18, 0.4)")
+      #     else if (days_left <= 365) list(background = "rgba(241, 196, 15, 0.4)")
+      #   })
+      # )
     )
   })
   output$download11 <- downloadHandler(
@@ -745,9 +738,170 @@ server <- function(input, output, session) {
     content = function(file) write.csv(select(d11(), -ends_with("_date")), file, row.names = FALSE)
   )
   
-  # ... The same pattern would be applied for Table_2/22 and Table_3/33 ...
-  # For brevity, the logic for the remaining tables is omitted, but it would follow the exact
-  # same structure as your original file, wrapped in renderReactable and downloadHandler.
+  d2=reactive({
+    req(data_RA_1())
+    d <- data_RA_1() %>% left_join(data_Projects_1() %>% 
+                                     select(Project_ID,Share_with_partner_date))
+    return(d)
+  })
+  output$Table_2 <- renderReactable({
+    req(d2())
+    reactable(
+      d2(),
+      searchable = TRUE,
+      filterable = TRUE,
+      highlight = TRUE,
+      bordered = TRUE,
+      striped = TRUE,
+      defaultPageSize = 10,
+      columns = list(
+        Deadline_date = colDef(style = function(value, index) {
+          if (is.na(d2()[index, "Reception_date"])) {
+            if (is.na(value)) return(NULL)
+            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)")
+            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+          }
+        }),
+        Reception_date = colDef(style = function(value, index) {
+          if (is.na(value)) return(NULL)
+          deadline <- d2()[index, "Deadline_date"]
+          if (is.na(deadline)) return(NULL)
+          if (value <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
+          else list(background = "rgba(231, 76, 60, 0.4)")
+        })
+      )
+    )
+  })
+  output$download2 <- downloadHandler(
+    filename = function() paste("Regulatory_Docs_Gregorian-", Sys.Date(), ".csv", sep = ""),
+    content = function(file) write.csv(d2(), file, row.names = FALSE)
+  )
+  
+  d22=reactive({
+    req(data_RA_1())
+    d <- data_RA_1() %>% left_join(data_Projects_1() %>%
+                                     select(Project_ID,Share_with_partner_date))%>%
+      mutate(Request_date_sh=f(Request_date),
+             Deadline_date_sh=f(Deadline_date),
+             Reception_date_sh=f(Reception_date),
+             Share_with_partner_date_sh=f(Share_with_partner_date))
+    return(d)
+  })
+  output$Table_22 <- renderReactable({
+    req(d22())
+    reactable(
+      select(d22(), -ends_with("_date")),
+      searchable = TRUE,
+      filterable = TRUE,
+      highlight = TRUE,
+      bordered = TRUE,
+      striped = TRUE,
+      defaultPageSize = 10,
+      # columns = list(
+      #   Deadline_date_sh = colDef(name = "Deadline Date", style = function(value, index) {
+      #     if (is.na(d22()[index, "Reception_date"])) {
+      #       deadline <- d22()[index, "Deadline_date"]
+      #       if (is.na(deadline)) return(NULL)
+      #       if (deadline < today()) list(background = "rgba(231, 76, 60, 0.4)")
+      #       else if (deadline - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+      #     }
+      #   }),
+      #   Reception_date_sh = colDef(name = "Reception Date", style = function(value, index) {
+      #     reception <- d22()[index, "Reception_date"]
+      #     if (is.na(reception)) return(NULL)
+      #     deadline <- d22()[index, "Deadline_date"]
+      #     if (is.na(deadline)) return(NULL)
+      #     if (reception <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
+      #     else list(background = "rgba(231, 76, 60, 0.4)")
+      #   })
+      # )
+    )
+  })
+  output$download22 <- downloadHandler(
+    filename = function() paste("Regulatory_Docs_Hijri-", Sys.Date(), ".csv", sep = ""),
+    content = function(file) write.csv(select(d22(), -ends_with("_date")), file, row.names = FALSE)
+  )
+  
+  d3=reactive({
+    req(data_Pending_1())
+    d <- data_Pending_1() 
+    return(d)
+  })
+  output$Table_3 <- renderReactable({
+    req(d3())
+    reactable(
+      d3(),
+      searchable = TRUE,
+      filterable = TRUE,
+      highlight = TRUE,
+      bordered = TRUE,
+      striped = TRUE,
+      defaultPageSize = 10,
+      columns = list(
+        Deadline_date = colDef(style = function(value, index) {
+          if (is.na(d3()[index, "Reception_date"])) {
+            if (is.na(value)) return(NULL)
+            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)")
+            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+          }
+        }),
+        Reception_date = colDef(style = function(value, index) {
+          if (is.na(value)) return(NULL)
+          deadline <- d3()[index, "Deadline_date"]
+          if (is.na(deadline)) return(NULL)
+          if (value <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
+          else list(background = "rgba(231, 76, 60, 0.4)")
+        })
+      )
+    )
+  })
+  output$download3 <- downloadHandler(
+    filename = function() paste("Pending_Docs_Gregorian-", Sys.Date(), ".csv", sep = ""),
+    content = function(file) write.csv(d3(), file, row.names = FALSE)
+  )
+  
+  d33=reactive({
+    req(data_Pending_1())
+    d <- data_Pending_1() %>% 
+      mutate(Recivieng_request_date_sh=f(Recivieng_request_date),
+             Deadline_date_sh=f(Deadline_date),
+             Reception_date_sh=f(Reception_date))
+    return(d)
+  })
+  output$Table_33 <- renderReactable({
+    req(d33())
+    reactable(
+      select(d33(), -ends_with("_date")),
+      searchable = TRUE,
+      filterable = TRUE,
+      highlight = TRUE,
+      bordered = TRUE,
+      striped = TRUE,
+      defaultPageSize = 10,
+      # columns = list(
+      #   Deadline_date_sh = colDef(name = "Deadline Date", style = function(value, index) {
+      #     if (is.na(d33()[index, "Reception_date"])) {
+      #       deadline <- d33()[index, "Deadline_date"]
+      #       if (is.na(deadline)) return(NULL)
+      #       if (deadline < today()) list(background = "rgba(231, 76, 60, 0.4)")
+      #       else if (deadline - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
+      #     }
+      #   }),
+      #   Reception_date_sh = colDef(name = "Reception Date", style = function(value, index) {
+      #     reception <- d33()[index, "Reception_date"]
+      #     if (is.na(reception)) return(NULL)
+      #     deadline <- d33()[index, "Deadline_date"]
+      #     if (is.na(deadline)) return(NULL)
+      #     if (reception <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
+      #     else list(background = "rgba(231, 76, 60, 0.4)")
+      #   })
+      # )
+    )
+  })
+  output$download33 <- downloadHandler(
+    filename = function() paste("Pending_Docs_Hijri-", Sys.Date(), ".csv", sep = ""),
+    content = function(file) write.csv(select(d33(), -ends_with("_date")), file, row.names = FALSE)
+  )
   
 }
 
