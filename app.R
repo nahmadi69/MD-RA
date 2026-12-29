@@ -7,143 +7,239 @@ library(ggplot2)
 library(plotly)
 library(tidyverse)
 library(reactable)
-library(jalcal)
 library(lubridate)
 library(shinyWidgets)
-library(RColorBrewer) # Added for plot colors
+library(RColorBrewer)
 
-# --- Source External Functions (if any) ---
-# Ensure your functions.R file with the 'f' function for Hijri conversion is present
-source("functions.R") # Uncomment if you have a functions.R file
-
-# --- Define the Custom Animated Theme ---
-# This theme is from your second example, providing the visual foundation.
+# --- Professional Theme ---
 animated_theme <- bs_theme(
   version = 5,
-  bootswatch = "flatly",
-  primary = "#3498db",
-  secondary = "#2c3e50",
-  success = "#18bc9c",
-  info = "#3498db",
-  warning = "#f39c12",
-  danger = "#e74c3c",
-  base_font = font_google("Roboto"),
-  heading_font = font_google("Inter")
+  bg = "#F5F7FB",
+  fg = "#111827",
+  primary = "#1D4ED8",
+  secondary = "#475569",
+  success = "#059669",
+  info = "#2563EB",
+  warning = "#D97706",
+  danger = "#DC2626",
+  base_font = font_google("Inter"),
+  heading_font = font_google("Inter"),
+  code_font = font_google("JetBrains Mono"),
+  border_radius = "0.9rem",
+  btn_border_radius = "0.7rem",
+  card_border_radius = "1rem",
+  card_border_color = "#E5E7EB",
+  card_bg = "#FFFFFF",
+  input_border_radius = "0.7rem"
 )
 
-# --- Main UI Definition using a modern layout ---
+# --- UI ---
 ui <- page_fluid(
-  title = "MD & Regulatory Projects Dashboard", # Sets the browser tab title
+  title = "MD & Regulatory Projects Dashboard",
   theme = animated_theme,
   
-  # --- Custom CSS for Animations and Styling ---
   tags$head(
     tags$style(HTML("
-      /* --- General Body and Animations --- */
+      :root {
+        --bg: #F5F7FB;
+        --surface: #FFFFFF;
+        --surface-2: #F8FAFC;
+        --ink: #0F172A;
+        --muted: #64748B;
+        --line: #E2E8F0;
+        --primary: #1D4ED8;
+        --primary-soft: #DBEAFE;
+        --success-soft: #D1FAE5;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+
       body {
-        background-color: #ecf0f1; /* Light grey background */
-        overflow-y: auto; /* Ensure scrolling is enabled */
+        background: linear-gradient(180deg, #F8FAFC 0%, #F5F7FB 100%);
+        color: var(--ink);
+        overflow-y: auto;
       }
 
-      @keyframes fadeInSlideUp {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      @keyframes slideInLeft {
-        from { opacity: 0; transform: translateX(-15px); }
-        to { opacity: 1; transform: translateX(0); }
-      }
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
+      .bslib-page-sidebar > .sidebar,
+      .sidebar {
+        background: rgba(255,255,255,0.92) !important;
+        backdrop-filter: blur(10px);
+        border-right: 1px solid var(--line);
+        box-shadow: 8px 0 24px rgba(15, 23, 42, 0.04);
       }
 
-      /* --- Card Styling & Animation --- */
-      .card {
-        margin-bottom: 20px;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
-        opacity: 0;
-        animation: fadeInSlideUp 0.5s ease-out forwards;
-        animation-delay: 0.1s;
+      .card, .bslib-card, .bslib-value-box {
+        border: 1px solid var(--line) !important;
+        border-radius: 18px !important;
+        background: var(--surface) !important;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       }
-      .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+
+      .card:hover, .bslib-card:hover, .bslib-value-box:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: #CBD5E1 !important;
       }
+
       .card-header {
-        background-color: #2c3e50; /* Dark blue-grey header */
-        color: white;
-        font-weight: bold;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
+        background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+        color: var(--ink) !important;
+        font-weight: 700;
+        border-bottom: 1px solid var(--line) !important;
+        border-top-left-radius: 18px !important;
+        border-top-right-radius: 18px !important;
+        min-height: 60px;
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
-      
-      /* --- Collapsible Card Button --- */
+
+      .card-body, .card-footer {
+        background: transparent !important;
+      }
+
+      .card-footer {
+        border-top: 1px solid var(--line) !important;
+      }
+
+      .chart-panel {
+        background: #FFFFFF;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 10px 14px 6px 14px;
+        box-shadow: var(--shadow-sm);
+      }
+
       .collapse-btn {
-        color: white;
-        background: transparent;
-        border: none;
-        font-size: 20px;
+        color: var(--muted);
+        background: #F8FAFC;
+        border: 1px solid var(--line);
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
-        padding: 0 10px;
-        transition: color 0.2s ease, transform 0.2s ease;
       }
+
       .collapse-btn:hover {
-        color: #f39c12; /* Warning color on hover */
+        color: var(--primary);
+        background: var(--primary-soft);
+        border-color: #BFDBFE;
       }
+
       .collapse-btn.collapsed {
         transform: rotate(-90deg);
       }
-      
-      /* --- Value Box & Plot Animation --- */
-      .bslib-value-box, .shiny-plotly-output, .rt-table {
-        opacity: 0;
-        animation: fadeIn 0.7s ease-out forwards;
-        animation-delay: 0.3s;
-      }
-       /* Stagger the value boxes */
-      .col-sm-4:nth-child(1) .bslib-value-box { animation-delay: 0.2s; }
-      .col-sm-4:nth-child(2) .bslib-value-box { animation-delay: 0.3s; }
-      .col-sm-4:nth-child(3) .bslib-value-box { animation-delay: 0.4s; }
 
-      /* --- Sidebar Styling and Animation --- */
-      .bslib-sidebar-layout > .sidebar {
-        opacity: 0;
-        animation: slideInLeft 0.5s ease-out forwards;
-        animation-delay: 0.1s;
+      .btn-primary {
+        background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%) !important;
+        border-color: #1D4ED8 !important;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+        font-weight: 600;
       }
-      
-      /* --- Button Styling --- */
-      .btn-primary, .btn-secondary {
-        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+
+      .btn-outline-secondary {
+        border-color: var(--line) !important;
+        color: #334155 !important;
+        background: #FFFFFF !important;
       }
-      .btn-primary:hover, .btn-secondary:hover {
-        transform: translateY(-2px);
+
+      .btn-outline-secondary:hover {
+        background: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+        color: #0F172A !important;
       }
-      .btn-primary:active, .btn-secondary:active {
-        transform: translateY(0px) scale(0.98);
+
+      .form-control, .form-select, .selectize-input {
+        border-radius: 12px !important;
+        border: 1px solid var(--line) !important;
+        min-height: 46px;
+        box-shadow: none !important;
+      }
+
+      .form-control:focus, .form-select:focus, .selectize-input.focus {
+        border-color: #93C5FD !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12) !important;
+      }
+
+      .nav-tabs, .nav-underline {
+        border-bottom-color: var(--line) !important;
+      }
+
+      .nav-underline .nav-link.active, .nav-tabs .nav-link.active {
+        color: var(--primary) !important;
+        border-color: transparent transparent var(--primary) transparent !important;
+        font-weight: 700;
+      }
+
+      .bslib-value-box .value-box-title {
+        color: var(--muted) !important;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+
+      .bslib-value-box .value-box-value {
+        color: var(--ink) !important;
+        font-size: 2rem;
+        font-weight: 800;
+      }
+
+      .bslib-value-box .value-box-showcase {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border-radius: 14px;
+        padding: 10px;
+      }
+
+      .rt-table {
+        border: 0 !important;
+      }
+
+      .rt-search, .rt-pagination {
+        margin-top: 10px;
+      }
+
+      .shiny-plotly-output, .rt-table {
+        min-height: 320px;
+      }
+
+      .main-title {
+        margin-bottom: 18px;
+        padding: 6px 2px 2px 2px;
+      }
+
+      .main-title h1 {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--ink);
+        margin: 0;
+      }
+
+      .main-title p {
+        color: var(--muted);
+        margin: 6px 0 0 0;
+        font-size: 0.98rem;
       }
     ")),
-    # Font Awesome for icons
-    tags$link(rel = "stylesheet", href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css")
+    tags$link(
+      rel = "stylesheet",
+      href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    )
   ),
   
-  # --- jQuery for Card Collapse Functionality ---
   tags$script(HTML("
-    // Use a more specific selector to avoid conflicts
     $(document).on('click', '.card-header .collapse-btn', function() {
       var cardBody = $(this).closest('.card').find('.card-body');
-      $(this).toggleClass('collapsed'); // Toggle rotation class
-      cardBody.slideToggle('fast'); // Use jQuery's slide animation
+      $(this).toggleClass('collapsed');
+      cardBody.slideToggle('fast');
     });
   ")),
   
-  # --- Main Layout with Sidebar ---
   layout_sidebar(
     sidebar = sidebar(
       width = 300,
@@ -172,16 +268,19 @@ ui <- page_fluid(
       tags$small("Developed by: ", a(href = "mailto:Naserahmadi3002@gmail.com", "Naser Ahmadi"))
     ),
     
-    # --- Main Content Area with Tabs ---
+    div(
+      class = "main-title",
+      tags$h1("Regulatory Intelligence Dashboard"),
+      tags$p("A clean workspace for projects, submissions, approvals, and document tracking.")
+    ),
+    
     navset_card_tab(
       id = "main_tabs",
       
-      # --- Dashboard Tab ---
       nav_panel(
         title = "Dashboard",
         icon = icon("dashboard"),
         
-        # --- KPIs ---
         layout_columns(
           col_widths = c(4, 4, 4),
           value_box(title = "Total Projects", value = textOutput("total_projects_vb"), showcase = icon("briefcase"), theme = "info"),
@@ -189,43 +288,25 @@ ui <- page_fluid(
           value_box(title = "Approved Projects", value = textOutput("approved_projects_vb"), showcase = icon("award"), theme = "info")
         ),
         
-        # --- Plots ---
         layout_columns(
           col_widths = c(6, 6),
-          card(
-            card_header("Projects by Registration Status", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_status"))
-          ),
-          card(
-            card_header("Projects by Region", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_region"))
-          )
+          div(class = "chart-panel", plotlyOutput("plot_status")),
+          div(class = "chart-panel", plotlyOutput("plot_region"))
         ),
+        
         layout_columns(
           col_widths = c(6, 6),
-          card(
-            card_header("Top 10 Countries by Project Count", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_Country"))
-          ),
-          card(
-            card_header("Projects by Manufacturer", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_Manufacturer"))
-          )
+          div(class = "chart-panel", plotlyOutput("plot_Country")),
+          div(class = "chart-panel", plotlyOutput("plot_Manufacturer"))
         ),
+        
         layout_columns(
           col_widths = c(6, 6),
-          card(
-            card_header("Top 10 Products by Project Count", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_Product"))
-          ),
-          card(
-            card_header("Top 10 Partners by Project Count", tags$button(class = "collapse-btn", icon("chevron-down"))),
-            card_body(plotlyOutput("plot_Partner"))
-          )
+          div(class = "chart-panel", plotlyOutput("plot_Product")),
+          div(class = "chart-panel", plotlyOutput("plot_Partner"))
         )
       ),
       
-      # --- Projects Overview Tab ---
       nav_panel(
         title = "Projects Overview",
         icon = icon("table"),
@@ -233,20 +314,18 @@ ui <- page_fluid(
           card_header("Project Details", tags$button(class = "collapse-btn", icon("chevron-down"))),
           card_body(
             navset_card_underline(
-              nav_panel("Gregorian Calendar", reactableOutput("Table_1")),
-              nav_panel("Hijri Shamsi Calendar", reactableOutput("Table_11"))
+              nav_panel("Projects Table", reactableOutput("Table_1"))
             )
           ),
           card_footer(
-            div(class = "d-flex justify-content-end",
-                downloadButton("download1", "Export Gregorian", icon = icon("download"), class = "btn-sm btn-outline-secondary"),
-                downloadButton("download11", "Export Hijri", icon = icon("download"), class = "btn-sm btn-outline-secondary ms-2")
+            div(
+              class = "d-flex justify-content-end",
+              downloadButton("download1", "Export CSV", icon = icon("download"), class = "btn-sm btn-outline-secondary")
             )
           )
         )
       ),
       
-      # --- Regulatory Documents Tab ---
       nav_panel(
         title = "Regulatory Documents",
         icon = icon("file-alt"),
@@ -254,63 +333,117 @@ ui <- page_fluid(
           card_header("Regulatory Document Details", tags$button(class = "collapse-btn", icon("chevron-down"))),
           card_body(
             navset_card_underline(
-              nav_panel("Gregorian Calendar", reactableOutput("Table_2")),
-              nav_panel("Hijri Shamsi Calendar", reactableOutput("Table_22"))
+              nav_panel("Regulatory Table", reactableOutput("Table_2"))
             )
           ),
           card_footer(
-            div(class = "d-flex justify-content-end",
-                downloadButton("download2", "Export Gregorian", icon = icon("download"), class = "btn-sm btn-outline-secondary"),
-                downloadButton("download22", "Export Hijri", icon = icon("download"), class = "btn-sm btn-outline-secondary ms-2")
-            )
-          )
-        )
-      ),
-      
-      # --- Pending Documents Tab ---
-      nav_panel(
-        title = "Pending Documents",
-        icon = icon("hourglass-start"),
-        card(
-          card_header("Pending Document Details", tags$button(class = "collapse-btn", icon("chevron-down"))),
-          card_body(
-            navset_card_underline(
-              nav_panel("Gregorian Calendar", reactableOutput("Table_3")),
-              nav_panel("Hijri Shamsi Calendar", reactableOutput("Table_33"))
-            )
-          ),
-          card_footer(
-            div(class = "d-flex justify-content-end",
-                downloadButton("download3", "Export Gregorian", icon = icon("download"), class = "btn-sm btn-outline-secondary"),
-                downloadButton("download33", "Export Hijri", icon = icon("download"), class = "btn-sm btn-outline-secondary ms-2")
+            div(
+              class = "d-flex justify-content-end",
+              downloadButton("download2", "Export CSV", icon = icon("download"), class = "btn-sm btn-outline-secondary")
             )
           )
         )
       )
+      # ,
+      # nav_panel(
+      #   title = "Pending Documents",
+      #   icon = icon("hourglass-start"),
+      #   card(
+      #     card_header("Pending Document Details", tags$button(class = "collapse-btn", icon("chevron-down"))),
+      #     card_body(
+      #       navset_card_underline(
+      #         nav_panel("Pending Table", reactableOutput("Table_3"))
+      #       )
+      #     ),
+      #     card_footer(
+      #       div(
+      #         class = "d-flex justify-content-end",
+      #         downloadButton("download3", "Export CSV", icon = icon("download"), class = "btn-sm btn-outline-secondary")
+      #       )
+      #     )
+      #   )
+      # )
     )
   )
 )
 
-
-# --- SERVER LOGIC ---
-# The server logic from your original application remains largely the same.
-# It has been cleaned up slightly for readability.
+# --- Server ---
 server <- function(input, output, session) {
   
-  # --- Initial Data Loading ---
-  # These reactives read the sheets from the uploaded Excel file.
+  # Handles real dates, Excel serial numbers stored as text, and "YYYY-MM-DD" text
+  parse_excel_date <- function(x) {
+    if (inherits(x, c("Date", "POSIXt"))) return(as.Date(x))
+    
+    x <- trimws(as.character(x))
+    out <- as.Date(rep(NA_character_, length(x)))
+    
+    serial <- grepl("^[0-9]+([.][0-9]+)?$", x)
+    out[serial] <- as.Date(floor(as.numeric(x[serial])), origin = "1899-12-30")
+    
+    iso <- grepl("^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}", x)
+    out[iso] <- as.Date(x[iso], format = "%Y-%m-%d")
+    
+    bad <- !is.na(x) & x != "" & is.na(out)
+    if (any(bad)) {
+      warning("Unrecognised date values: ", paste(unique(x[bad]), collapse = ", "))
+    }
+    
+    out
+  }
+  
+  format_date_columns <- function(df) {
+    date_like <- names(df)[grepl("date", names(df), ignore.case = TRUE)]
+    
+    for (nm in date_like) {
+      df[[nm]] <- parse_excel_date(df[[nm]])
+    }
+    
+    df
+  }
+  
+  reactable_date_columns <- function(df) {
+    date_like <- names(df)[grepl("date", names(df), ignore.case = TRUE)]
+    cols <- list()
+    
+    for (nm in date_like) {
+      cols[[nm]] <- colDef(
+        cell = function(value) {
+          if (is.null(value)) return("")
+          if (length(value) == 0) return("")
+          if (all(is.na(value))) return("")
+          
+          if (inherits(value, c("Date", "POSIXct", "POSIXt", "POSIXlt"))) {
+            return(format(as.Date(value), "%Y-%B-%d"))
+          }
+          
+          value_chr <- as.character(value)
+          
+          if (length(value_chr) == 0 || is.na(value_chr) || trimws(value_chr) == "") {
+            return("")
+          }
+          
+          parsed_date <- suppressWarnings(as.Date(value_chr))
+          if (!is.na(parsed_date)) {
+            return(format(parsed_date, "%Y-%B-%d"))
+          }
+          
+          parsed_datetime <- suppressWarnings(as.POSIXct(value_chr, tz = "UTC"))
+          if (!is.na(parsed_datetime)) {
+            return(format(as.Date(parsed_datetime), "%Y-%B-%d"))
+          }
+          
+          value_chr
+        }
+      )
+    }
+    
+    cols
+  }
   
   data_Projects_raw <- reactive({
     req(input$file_3)
     read_xlsx(input$file_3$datapath, sheet = "Projects") %>%
-      mutate(
-        Estimated_submission_date = ymd(paste0(Estimated_submission_year, "-", Estimated_submission_month, "-", Estimated_submission_day)),
-        Estimated_registration_date = ymd(paste0(Estimated_registration_year, "-", Estimated_registration_month, "-", Estimated_registration_day)),
-        Share_with_partner_date = ymd(paste0(Share_with_partner_year, "-", Share_with_partner_month, "-", Share_with_partner_day)),
-        Real_submission_date = ymd(paste0(Real_submission_year, "-", Real_submission_month, "-", Real_submission_day)),
-        Real_registration_date = ymd(paste0(Real_registration_year, "-", Real_registration_month, "-", Real_registration_day)),
-        Expiry_registration_date = ymd(paste0(Expiry_registration_year, "-", Expiry_registration_month, "-", Expiry_registration_day))
-      ) %>%
+      filter(!is.na(Country)) %>%
       select(
         "Project_ID", "Manufacturer", "Product", "Country", "Region", "Partner", "RA_Person",
         "Project_type", "Estimated_submission_date", "Estimated_registration_date",
@@ -323,11 +456,7 @@ server <- function(input, output, session) {
   data_RA_raw <- reactive({
     req(input$file_3)
     read_xlsx(input$file_3$datapath, sheet = "Regulatory_document") %>%
-      mutate(
-        Request_date = ymd(paste0(Request_year, "-", Request_month, "-", Request_day)),
-        Deadline_date = ymd(paste0(Deadline_year, "-", Deadline_month, "-", Deadline_day)),
-        Reception_date = ymd(paste0(Reception_year, "-", Reception_month, "-", Reception_day))
-      ) %>%
+      filter(!is.na(Project_ID)) %>%
       select("Project_ID", "Requested_file", "Request_date", "Deadline_date", "Reception_date") %>%
       filter(!is.na(Project_ID))
   })
@@ -335,88 +464,103 @@ server <- function(input, output, session) {
   data_Pending_raw <- reactive({
     req(input$file_3)
     read_xlsx(input$file_3$datapath, sheet = "Remaining_document") %>%
-      mutate(
-        Recivieng_request_date = ymd(paste0(Recivieng_request_year, "-", Recivieng_request_month, "-", Recivieng_request_day)),
-        Deadline_date = ymd(paste0(Deadline_year, "-", Deadline_month, "-", Deadline_day)),
-        Reception_date = ymd(paste0(Reception_year, "-", Reception_month, "-", Reception_day))
-      ) %>%
+      filter(!is.na(Project_ID)) %>%
       select("Project_ID", "Request_type", "Document_type", "Recivieng_request_date", "Deadline_date", "Reception_date") %>%
       filter(!is.na(Project_ID))
   })
   
-  # --- Dynamic Filter UI Generation ---
-  # These observers and renderUI functions create the filter dropdowns based on the data.
-  
-  # Create a reactive that holds the data filtered by the dropdowns *before* the button is clicked.
-  # This makes the dropdowns update each other dynamically.
-  data_for_filters <- reactive({
-    d <- data_Projects_raw()
-    
-    if (!is.null(input$Project_ID_1) && !("All projects" %in% input$Project_ID_1)) {
-      d <- d %>% filter(Project_ID %in% input$Project_ID_1)
-    }
-    if (!is.null(input$Manufacturer_1) && !("All manufacturers" %in% input$Manufacturer_1)) {
-      d <- d %>% filter(Manufacturer %in% input$Manufacturer_1)
-    }
-    if (!is.null(input$Product_1) && !("All Products" %in% input$Product_1)) {
-      d <- d %>% filter(Product %in% input$Product_1)
-    }
-    if (!is.null(input$Region_1) && !("All Regions" %in% input$Region_1)) {
-      d <- d %>% filter(Region %in% input$Region_1)
-    }
-    if (!is.null(input$Country_1) && !("All Countries" %in% input$Country_1)) {
-      d <- d %>% filter(Country %in% input$Country_1)
-    }
-    if (!is.null(input$Partner_1) && !("All Partners" %in% input$Partner_1)) {
-      d <- d %>% filter(Partner %in% input$Partner_1)
-    }
-    # RA Person is the last filter before the button, so it doesn't need to be in this chain.
-    d
-  })
-  
-  # Render filter UIs based on the dynamically filtered data
   output$Project_ID_ui_1 <- renderUI({
     req(data_Projects_raw())
     choices <- unique(data_Projects_raw()$Project_ID)
     selectInput("Project_ID_1", "Select Project ID", choices = c("All projects", choices), multiple = TRUE, selected = "All projects")
   })
+  
+  d1_1 <- reactive({
+    d <- data_Projects_raw()
+    if (!is.null(input$Project_ID_1) && !("All projects" %in% input$Project_ID_1)) {
+      d <- d %>% filter(Project_ID %in% input$Project_ID_1)
+    }
+    d
+  })
+  
   output$Manufacturer_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$Manufacturer)
+    req(d1_1())
+    choices <- unique(d1_1()$Manufacturer)
     selectInput("Manufacturer_1", "Select Manufacturer", choices = c("All manufacturers", choices), multiple = TRUE, selected = "All manufacturers")
   })
+  
+  d2_2 <- reactive({
+    d <- d1_1()
+    if (!is.null(input$Manufacturer_1) && !("All manufacturers" %in% input$Manufacturer_1)) {
+      d <- d %>% filter(Manufacturer %in% input$Manufacturer_1)
+    }
+    d
+  })
+  
   output$Product_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$Product)
+    req(d2_2())
+    choices <- unique(d2_2()$Product)
     selectInput("Product_1", "Select Product", choices = c("All Products", choices), multiple = TRUE, selected = "All Products")
   })
+  
+  d3_3 <- reactive({
+    d <- d2_2()
+    if (!is.null(input$Product_1) && !("All Products" %in% input$Product_1)) {
+      d <- d %>% filter(Product %in% input$Product_1)
+    }
+    d
+  })
+  
   output$Region_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$Region)
+    req(d3_3())
+    choices <- unique(d3_3()$Region)
     selectInput("Region_1", "Select Region", choices = c("All Regions", choices), multiple = TRUE, selected = "All Regions")
   })
+  
+  d4 <- reactive({
+    d <- d3_3()
+    if (!is.null(input$Region_1) && !("All Regions" %in% input$Region_1)) {
+      d <- d %>% filter(Region %in% input$Region_1)
+    }
+    d
+  })
+  
   output$Country_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$Country)
+    req(d4())
+    choices <- unique(d4()$Country)
     selectInput("Country_1", "Select Country", choices = c("All Countries", choices), multiple = TRUE, selected = "All Countries")
   })
+  
+  d5 <- reactive({
+    d <- d4()
+    if (!is.null(input$Country_1) && !("All Countries" %in% input$Country_1)) {
+      d <- d %>% filter(Country %in% input$Country_1)
+    }
+    d
+  })
+  
   output$Partner_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$Partner)
+    req(d5())
+    choices <- unique(d5()$Partner)
     selectInput("Partner_1", "Select Partner", choices = c("All Partners", choices), multiple = TRUE, selected = "All Partners")
   })
+  
+  d6 <- reactive({
+    d <- d5()
+    if (!is.null(input$Partner_1) && !("All Partners" %in% input$Partner_1)) {
+      d <- d %>% filter(Partner %in% input$Partner_1)
+    }
+    d
+  })
+  
   output$RA_Person_ui_1 <- renderUI({
-    req(data_for_filters())
-    choices <- unique(data_for_filters()$RA_Person)
+    req(d6())
+    choices <- unique(d6()$RA_Person)
     selectInput("RA_Person_1", "Select RA Person", choices = c("All RA Persons", choices), multiple = TRUE, selected = "All RA Persons")
   })
   
-  
-  # --- Final Data Filtering on Button Click ---
-  # eventReactive ensures that plots and tables only update when the "Apply Filters" button is clicked.
-  
   data_Projects_1 <- eventReactive(input$calcButton_1, {
-    d <- data_for_filters() # Start with the data from the dynamic filters
+    d <- d6()
     if (!is.null(input$RA_Person_1) && !("All RA Persons" %in% input$RA_Person_1)) {
       d <- d %>% filter(RA_Person %in% input$RA_Person_1)
     }
@@ -433,7 +577,6 @@ server <- function(input, output, session) {
     data_Pending_raw() %>% filter(Project_ID %in% data_Projects_1()$Project_ID)
   }, ignoreNULL = FALSE)
   
-  # --- KPI Card Logic ---
   output$total_projects_vb <- renderText({
     req(data_Projects_1())
     nrow(data_Projects_1())
@@ -453,9 +596,6 @@ server <- function(input, output, session) {
       nrow()
   })
   
-  # --- Chart Logic ---
-  # Standard plotly/ggplot logic from your original app.
-  
   output$plot_status <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -467,14 +607,15 @@ server <- function(input, output, session) {
       labels = ~Registration_result,
       values = ~count,
       type = "pie",
-      textposition = 'inside',
-      textinfo = 'percent+label',
-      hoverinfo = 'text',
-      text = ~ paste(count, "projects"),
+      textposition = "inside",
+      textinfo = "percent+label",
+      hoverinfo = "text",
+      text = ~paste(count, "projects"),
       marker = list(colors = brewer.pal(n = max(3, nrow(p_data)), name = "Blues"))
     ) %>%
-      layout(title = NULL, showlegend = FALSE)
+      layout(title = list(text = "Projects by Registration Status"), showlegend = FALSE)
   })
+  
   output$plot_region <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -482,7 +623,7 @@ server <- function(input, output, session) {
       summarise(
         total_count = n(),
         approved_count = sum(Registration_result == "Approved", na.rm = TRUE),
-        .groups = 'drop'
+        .groups = "drop"
       ) %>%
       mutate(Region = fct_reorder(coalesce(Region, "N/A"), total_count))
     
@@ -496,12 +637,13 @@ server <- function(input, output, session) {
     )) +
       geom_col(aes(x = total_count), fill = "#a6bddb", alpha = 0.8) +
       geom_col(aes(x = approved_count), fill = "#3498db") +
-      labs(x = "Number of Projects", y = NULL) +
+      labs(title = "Projects by Region", x = "Number of Projects", y = NULL) +
       theme_minimal(base_size = 12) +
       theme(legend.position = "none", panel.grid.major.y = element_blank())
     
     ggplotly(p, tooltip = "text")
   })
+  
   output$plot_Country <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -509,7 +651,7 @@ server <- function(input, output, session) {
       summarise(
         total_count = n(),
         approved_count = sum(Registration_result == "Approved", na.rm = TRUE),
-        .groups = 'drop'
+        .groups = "drop"
       ) %>%
       slice_max(order_by = total_count, n = 10) %>%
       mutate(Country = fct_reorder(coalesce(Country, "N/A"), total_count))
@@ -524,12 +666,13 @@ server <- function(input, output, session) {
     )) +
       geom_col(aes(x = total_count), fill = "#a6bddb", alpha = 0.8) +
       geom_col(aes(x = approved_count), fill = "#3498db") +
-      labs(x = "Number of Projects", y = NULL) +
+      labs(title = "Top 10 Countries by Project Count", x = "Number of Projects", y = NULL) +
       theme_minimal(base_size = 12) +
       theme(legend.position = "none", panel.grid.major.y = element_blank())
     
     ggplotly(p, tooltip = "text")
   })
+  
   output$plot_Manufacturer <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -543,15 +686,16 @@ server <- function(input, output, session) {
       type = "bar",
       orientation = "h",
       marker = list(color = "#3498db"),
-      hoverinfo = 'text',
-      text = ~ paste(count, "projects")
+      hoverinfo = "text",
+      text = ~paste(count, "projects")
     ) %>%
       layout(
-        title = NULL,
+        title = list(text = "Projects by Manufacturer"),
         xaxis = list(title = "Number of Projects"),
         yaxis = list(title = NULL, categoryorder = "total ascending")
       )
   })
+  
   output$plot_Product <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -559,23 +703,28 @@ server <- function(input, output, session) {
       summarise(
         total_count = n(),
         approved_count = sum(Registration_result == "Approved", na.rm = TRUE),
-        .groups = 'drop'
+        .groups = "drop"
       ) %>%
       slice_max(order_by = total_count, n = 10) %>%
       mutate(Product = fct_reorder(coalesce(Product, "N/A"), total_count))
     
-    p <- ggplot(p_data, aes(y = Product,
-                            text = paste("Product:", Product,
-                                         "<br>Total Projects:", total_count,
-                                         "<br>Approved Projects:", approved_count))) +
+    p <- ggplot(p_data, aes(
+      y = Product,
+      text = paste(
+        "Product:", Product,
+        "<br>Total Projects:", total_count,
+        "<br>Approved Projects:", approved_count
+      )
+    )) +
       geom_col(aes(x = total_count), fill = "#a6bddb", alpha = 0.8) +
       geom_col(aes(x = approved_count), fill = "#3498db") +
-      labs(x = "Number of Projects", y = "Product") +
+      labs(title = "Top 10 Products by Project Count", x = "Number of Projects", y = "Product") +
       theme_minimal(base_size = 12) +
       theme(legend.position = "none", panel.grid.major.y = element_blank())
     
     ggplotly(p, tooltip = "text")
   })
+  
   output$plot_Partner <- renderPlotly({
     req(data_Projects_1())
     p_data <- data_Projects_1() %>%
@@ -583,31 +732,35 @@ server <- function(input, output, session) {
       summarise(
         total_count = n(),
         approved_count = sum(Registration_result == "Approved", na.rm = TRUE),
-        .groups = 'drop'
+        .groups = "drop"
       ) %>%
       slice_max(order_by = total_count, n = 10) %>%
       mutate(Partner = fct_reorder(coalesce(Partner, "N/A"), total_count))
     
-    p <- ggplot(p_data, aes(y = Partner,
-                            text = paste("Partner:", Partner,
-                                         "<br>Total Projects:", total_count,
-                                         "<br>Approved Projects:", approved_count))) +
+    p <- ggplot(p_data, aes(
+      y = Partner,
+      text = paste(
+        "Partner:", Partner,
+        "<br>Total Projects:", total_count,
+        "<br>Approved Projects:", approved_count
+      )
+    )) +
       geom_col(aes(x = total_count), fill = "#a6bddb", alpha = 0.8) +
       geom_col(aes(x = approved_count), fill = "#3498db") +
-      labs(x = "Number of Projects", y = "Partner") +
+      labs(title = "Top 10 Partners by Project Count", x = "Number of Projects", y = "Partner") +
       theme_minimal(base_size = 12) +
       theme(legend.position = "none", panel.grid.major.y = element_blank())
     
     ggplotly(p, tooltip = "text")
   })
   
-  # --- Tables ---
-  # All reactable logic and conditional styling from your original app.
-  
   d1 <- reactive({
     req(data_Projects_1())
-    data_Projects_1() %>% relocate(Registration_result, .after = Real_registration_date)
+    data_Projects_1() %>%
+      relocate(Registration_result, .after = Real_registration_date) %>%
+      format_date_columns()
   })
+  
   output$Table_1 <- renderReactable({
     req(d1())
     reactable(
@@ -618,132 +771,29 @@ server <- function(input, output, session) {
       bordered = TRUE,
       striped = TRUE,
       defaultPageSize = 10,
-      columns = list(
-        # Your original column definitions with color styling
-        Estimated_submission_date = colDef(style = function(value, index) {
-          if (is.na(d1()[index, "Real_submission_date"])) {
-            if (is.na(value)) return(NULL)
-            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)") # Danger
-            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)") # Warning
-            else if (value - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)") # Yellowish
-          }
-        }),
-        Real_submission_date = colDef(style = function(value, index) {
-          if (is.na(value)) return(NULL)
-          if (value <= d1()[index, "Estimated_submission_date"]) list(background = "rgba(24, 188, 156, 0.4)") # Success
-          else list(background = "rgba(231, 76, 60, 0.4)") # Danger
-        }),
-        Estimated_registration_date = colDef(style = function(value, index) {
-          if (is.na(d1()[index, "Real_registration_date"])) {
-            if (is.na(value)) return(NULL)
-            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)")
-            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-            else if (value - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
-          }
-        }),
-        Real_registration_date = colDef(style = function(value, index) {
-          if (is.na(value)) return(NULL)
-          if (value <= d1()[index, "Estimated_registration_date"]) list(background = "rgba(24, 188, 156, 0.4)")
-          else list(background = "rgba(231, 76, 60, 0.4)")
-        }),
-        Expiry_registration_date = colDef(style = function(value) {
-          if (is.na(value)) return(NULL)
-          days_left <- value - today()
-          if (days_left < 180) list(background = "rgba(231, 76, 60, 0.4)")
-          else if (days_left <= 270) list(background = "rgba(243, 156, 18, 0.4)")
-          else if (days_left <= 365) list(background = "rgba(241, 196, 15, 0.4)")
-        })
+      columns = reactable_date_columns(d1()),
+      theme = reactableTheme(
+        borderColor = "#E2E8F0",
+        stripedColor = "#F8FAFC",
+        highlightColor = "#EFF6FF",
+        cellPadding = "10px 12px",
+        style = list(fontSize = "0.92rem")
       )
     )
   })
+  
   output$download1 <- downloadHandler(
-    filename = function() paste("Projects_Gregorian-", Sys.Date(), ".csv", sep = ""),
+    filename = function() paste("Projects-", Sys.Date(), ".csv", sep = ""),
     content = function(file) write.csv(d1(), file, row.names = FALSE)
   )
   
-  d11 <- reactive({
-    req(data_Projects_1(), f) # Make sure f() is defined
-    data_Projects_1() %>%
-      mutate(
-        Estimated_submission_date_sh = f(Estimated_submission_date),
-        Estimated_registration_date_sh = f(Estimated_registration_date),
-        Share_with_partner_date_sh = f(Share_with_partner_date),
-        Real_submission_date_sh = f(Real_submission_date),
-        Real_registration_date_sh = f(Real_registration_date),
-        Expiry_registration_date_sh = f(Expiry_registration_date)
-      ) %>%
-      select(Project_ID, Manufacturer, Product, Country, Region, Partner, RA_Person, Project_type,
-             Estimated_submission_date_sh, Real_submission_date_sh, Estimated_registration_date_sh,
-             Real_registration_date_sh, Registration_result, Expiry_registration_date_sh,
-             Share_with_partner_date_sh, Partner_feedback,
-             # Keep original dates for styling logic
-             Estimated_submission_date, Real_submission_date, Estimated_registration_date, Real_registration_date, Expiry_registration_date
-      )
-  })
-  output$Table_11 <- renderReactable({
-    req(d11())
-    reactable(
-      select(d11(), -ends_with("_date")), # Hide original date columns
-      searchable = TRUE,
-      filterable = TRUE,
-      highlight = TRUE,
-      bordered = TRUE,
-      striped = TRUE,
-      # defaultPageSize = 10,
-      # columns = list(
-      #   # Re-apply styling logic using the hidden original date columns
-      #   Estimated_submission_date_sh = colDef(name = "Estimated Submission Date", style = function(value, index) {
-      #     if (is.na(d11()[index, "Real_submission_date"])) {
-      #       est_date <- d11()[index, "Estimated_submission_date"]
-      #       if (is.na(est_date)) return(NULL)
-      #       if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
-      #       else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-      #       else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
-      #     }
-      #   }),
-      #   Real_submission_date_sh = colDef(name = "Real Submission Date", style = function(value, index) {
-      #     real_date <- d11()[index, "Real_submission_date"]
-      #     if (is.na(real_date)) return(NULL)
-      #     if (real_date <= d11()[index, "Estimated_submission_date"]) list(background = "rgba(24, 188, 156, 0.4)")
-      #     else list(background = "rgba(231, 76, 60, 0.4)")
-      #   }),
-      #   Estimated_registration_date_sh = colDef(name = "Estimated Registration Date", style = function(value, index) {
-      #     if (is.na(d11()[index, "Real_registration_date"])) {
-      #       est_date <- d11()[index, "Estimated_registration_date"]
-      #       if (is.na(est_date)) return(NULL)
-      #       if (est_date < today()) list(background = "rgba(231, 76, 60, 0.4)")
-      #       else if (est_date - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-      #       else if (est_date - today() <= 30) list(background = "rgba(241, 196, 15, 0.4)")
-      #     }
-      #   }),
-      #   Real_registration_date_sh = colDef(name = "Real Registration Date", style = function(value, index) {
-      #     real_date <- d11()[index, "Real_registration_date"]
-      #     if (is.na(real_date)) return(NULL)
-      #     if (real_date <= d11()[index, "Estimated_registration_date"]) list(background = "rgba(24, 188, 156, 0.4)")
-      #     else list(background = "rgba(231, 76, 60, 0.4)")
-      #   }),
-      #   Expiry_registration_date_sh = colDef(name = "Expiry Registration Date", style = function(value, index) {
-      #     expiry_date <- d11()[index, "Expiry_registration_date"]
-      #     if (is.na(expiry_date)) return(NULL)
-      #     days_left <- expiry_date - today()
-      #     if (days_left < 180) list(background = "rgba(231, 76, 60, 0.4)")
-      #     else if (days_left <= 270) list(background = "rgba(243, 156, 18, 0.4)")
-      #     else if (days_left <= 365) list(background = "rgba(241, 196, 15, 0.4)")
-      #   })
-      # )
-    )
-  })
-  output$download11 <- downloadHandler(
-    filename = function() paste("Projects_Hijri-", Sys.Date(), ".csv", sep=""),
-    content = function(file) write.csv(select(d11(), -ends_with("_date")), file, row.names = FALSE)
-  )
-  
-  d2=reactive({
+  d2 <- reactive({
     req(data_RA_1())
-    d <- data_RA_1() %>% left_join(data_Projects_1() %>% 
-                                     select(Project_ID,Share_with_partner_date))
-    return(d)
+    data_RA_1() %>%
+      left_join(data_Projects_1() %>% select(Project_ID, Share_with_partner_date)) %>%
+      format_date_columns()
   })
+  
   output$Table_2 <- renderReactable({
     req(d2())
     reactable(
@@ -754,156 +804,53 @@ server <- function(input, output, session) {
       bordered = TRUE,
       striped = TRUE,
       defaultPageSize = 10,
-      columns = list(
-        Deadline_date = colDef(style = function(value, index) {
-          if (is.na(d2()[index, "Reception_date"])) {
-            if (is.na(value)) return(NULL)
-            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)")
-            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-          }
-        }),
-        Reception_date = colDef(style = function(value, index) {
-          if (is.na(value)) return(NULL)
-          deadline <- d2()[index, "Deadline_date"]
-          if (is.na(deadline)) return(NULL)
-          if (value <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
-          else list(background = "rgba(231, 76, 60, 0.4)")
-        })
+      columns = reactable_date_columns(d2()),
+      theme = reactableTheme(
+        borderColor = "#E2E8F0",
+        stripedColor = "#F8FAFC",
+        highlightColor = "#EFF6FF",
+        cellPadding = "10px 12px",
+        style = list(fontSize = "0.92rem")
       )
     )
   })
+  
   output$download2 <- downloadHandler(
-    filename = function() paste("Regulatory_Docs_Gregorian-", Sys.Date(), ".csv", sep = ""),
+    filename = function() paste("Regulatory_Docs-", Sys.Date(), ".csv", sep = ""),
     content = function(file) write.csv(d2(), file, row.names = FALSE)
   )
   
-  d22=reactive({
-    req(data_RA_1())
-    d <- data_RA_1() %>% left_join(data_Projects_1() %>%
-                                     select(Project_ID,Share_with_partner_date))%>%
-      mutate(Request_date_sh=f(Request_date),
-             Deadline_date_sh=f(Deadline_date),
-             Reception_date_sh=f(Reception_date),
-             Share_with_partner_date_sh=f(Share_with_partner_date))
-    return(d)
-  })
-  output$Table_22 <- renderReactable({
-    req(d22())
-    reactable(
-      select(d22(), -ends_with("_date")),
-      searchable = TRUE,
-      filterable = TRUE,
-      highlight = TRUE,
-      bordered = TRUE,
-      striped = TRUE,
-      defaultPageSize = 10,
-      # columns = list(
-      #   Deadline_date_sh = colDef(name = "Deadline Date", style = function(value, index) {
-      #     if (is.na(d22()[index, "Reception_date"])) {
-      #       deadline <- d22()[index, "Deadline_date"]
-      #       if (is.na(deadline)) return(NULL)
-      #       if (deadline < today()) list(background = "rgba(231, 76, 60, 0.4)")
-      #       else if (deadline - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-      #     }
-      #   }),
-      #   Reception_date_sh = colDef(name = "Reception Date", style = function(value, index) {
-      #     reception <- d22()[index, "Reception_date"]
-      #     if (is.na(reception)) return(NULL)
-      #     deadline <- d22()[index, "Deadline_date"]
-      #     if (is.na(deadline)) return(NULL)
-      #     if (reception <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
-      #     else list(background = "rgba(231, 76, 60, 0.4)")
-      #   })
-      # )
-    )
-  })
-  output$download22 <- downloadHandler(
-    filename = function() paste("Regulatory_Docs_Hijri-", Sys.Date(), ".csv", sep = ""),
-    content = function(file) write.csv(select(d22(), -ends_with("_date")), file, row.names = FALSE)
-  )
-  
-  d3=reactive({
-    req(data_Pending_1())
-    d <- data_Pending_1() 
-    return(d)
-  })
-  output$Table_3 <- renderReactable({
-    req(d3())
-    reactable(
-      d3(),
-      searchable = TRUE,
-      filterable = TRUE,
-      highlight = TRUE,
-      bordered = TRUE,
-      striped = TRUE,
-      defaultPageSize = 10,
-      columns = list(
-        Deadline_date = colDef(style = function(value, index) {
-          if (is.na(d3()[index, "Reception_date"])) {
-            if (is.na(value)) return(NULL)
-            if (value < today()) list(background = "rgba(231, 76, 60, 0.4)")
-            else if (value - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-          }
-        }),
-        Reception_date = colDef(style = function(value, index) {
-          if (is.na(value)) return(NULL)
-          deadline <- d3()[index, "Deadline_date"]
-          if (is.na(deadline)) return(NULL)
-          if (value <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
-          else list(background = "rgba(231, 76, 60, 0.4)")
-        })
-      )
-    )
-  })
-  output$download3 <- downloadHandler(
-    filename = function() paste("Pending_Docs_Gregorian-", Sys.Date(), ".csv", sep = ""),
-    content = function(file) write.csv(d3(), file, row.names = FALSE)
-  )
-  
-  d33=reactive({
-    req(data_Pending_1())
-    d <- data_Pending_1() %>% 
-      mutate(Recivieng_request_date_sh=f(Recivieng_request_date),
-             Deadline_date_sh=f(Deadline_date),
-             Reception_date_sh=f(Reception_date))
-    return(d)
-  })
-  output$Table_33 <- renderReactable({
-    req(d33())
-    reactable(
-      select(d33(), -ends_with("_date")),
-      searchable = TRUE,
-      filterable = TRUE,
-      highlight = TRUE,
-      bordered = TRUE,
-      striped = TRUE,
-      defaultPageSize = 10,
-      # columns = list(
-      #   Deadline_date_sh = colDef(name = "Deadline Date", style = function(value, index) {
-      #     if (is.na(d33()[index, "Reception_date"])) {
-      #       deadline <- d33()[index, "Deadline_date"]
-      #       if (is.na(deadline)) return(NULL)
-      #       if (deadline < today()) list(background = "rgba(231, 76, 60, 0.4)")
-      #       else if (deadline - today() <= 7) list(background = "rgba(243, 156, 18, 0.4)")
-      #     }
-      #   }),
-      #   Reception_date_sh = colDef(name = "Reception Date", style = function(value, index) {
-      #     reception <- d33()[index, "Reception_date"]
-      #     if (is.na(reception)) return(NULL)
-      #     deadline <- d33()[index, "Deadline_date"]
-      #     if (is.na(deadline)) return(NULL)
-      #     if (reception <= deadline) list(background = "rgba(24, 188, 156, 0.4)")
-      #     else list(background = "rgba(231, 76, 60, 0.4)")
-      #   })
-      # )
-    )
-  })
-  output$download33 <- downloadHandler(
-    filename = function() paste("Pending_Docs_Hijri-", Sys.Date(), ".csv", sep = ""),
-    content = function(file) write.csv(select(d33(), -ends_with("_date")), file, row.names = FALSE)
-  )
-  
+  # d3 <- reactive({
+  #   req(data_Pending_1())
+  #   data_Pending_1() %>%
+  #     format_date_columns()
+  # })
+  # 
+  # output$Table_3 <- renderReactable({
+  #   req(d3())
+  #   reactable(
+  #     d3(),
+  #     searchable = TRUE,
+  #     filterable = TRUE,
+  #     highlight = TRUE,
+  #     bordered = TRUE,
+  #     striped = TRUE,
+  #     defaultPageSize = 10,
+  #     columns = reactable_date_columns(d3()),
+  #     theme = reactableTheme(
+  #       borderColor = "#E2E8F0",
+  #       stripedColor = "#F8FAFC",
+  #       highlightColor = "#EFF6FF",
+  #       cellPadding = "10px 12px",
+  #       style = list(fontSize = "0.92rem")
+  #     )
+  #   )
+  # })
+  # 
+  # output$download3 <- downloadHandler(
+  #   filename = function() paste("Pending_Docs-", Sys.Date(), ".csv", sep = ""),
+  #   content = function(file) write.csv(d3(), file, row.names = FALSE)
+  # )
 }
-
 
 shinyApp(ui = ui, server = server)
